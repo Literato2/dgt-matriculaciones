@@ -1,0 +1,30 @@
+name: Despertador del dashboard
+
+# Streamlit Community Cloud duerme la app tras ~12 h sin visitas y el primer
+# visitante ve "This app has gone to sleep". Cada 6 h la abrimos con un navegador
+# real (un curl no cuenta como visita) y la despertamos si hace falta.
+# 6 h deja margen aunque GitHub retrase algún cron.
+
+on:
+  schedule:
+    - cron: '17 */6 * * *'
+  workflow_dispatch:
+
+jobs:
+  despertar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+
+      - name: Instalar Playwright
+        run: |
+          pip install playwright
+          python -m playwright install --with-deps chromium
+
+      - name: Abrir la app
+        run: python .github/scripts/despertar.py
